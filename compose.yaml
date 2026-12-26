@@ -1,0 +1,37 @@
+name: sise-ea2
+
+services:
+  floci:
+    image: floci/floci@sha256:5ee85db604c4aa74ac76e07ea5cc83086f37bb472bf3dbb97e34019e48efae9c
+    container_name: sise-floci
+    user: root
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      FLOCI_HOSTNAME: floci
+      FLOCI_STORAGE_MODE: persistent
+      FLOCI_STORAGE_PERSISTENT_PATH: /app/data
+      FLOCI_SERVICES_DOCKER_NETWORK: sise-net
+      FLOCI_SERVICES_LAMBDA_DOCKER_NETWORK: sise-net
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - floci-data:/app/data
+    networks: [sise-net]
+
+networks:
+  sise-net:
+    name: sise-net
+
+volumes:
+  floci-data:
+    name: sise-floci-data
+
+  frontend:
+    build: .
+    image: sise-frontend:${IMAGE_TAG:-local}
+    ports:
+      - "8080:8080"
+    environment:
+      API_BASE_URL: ${API_BASE_URL:-}
+    depends_on: [floci]
+    networks: [sise-net]
