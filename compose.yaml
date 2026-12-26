@@ -18,14 +18,6 @@ services:
       - floci-data:/app/data
     networks: [sise-net]
 
-networks:
-  sise-net:
-    name: sise-net
-
-volumes:
-  floci-data:
-    name: sise-floci-data
-
   frontend:
     build: .
     image: sise-frontend:${IMAGE_TAG:-local}
@@ -35,3 +27,11 @@ volumes:
       API_BASE_URL: ${API_BASE_URL:-}
     depends_on: [floci]
     networks: [sise-net]
+
+networks:
+  sise-net:
+    name: sise-net
+
+volumes:
+  floci-data:
+    name: sise-floci-data
